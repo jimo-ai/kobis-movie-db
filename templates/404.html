@@ -1,0 +1,6 @@
+{% extends "base.html" %}
+{% block title %}찾을 수 없음 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<h1 class="page-title">찾는 영화나 영화인이 없어요</h1>
+<p class="lead">주소의 영화코드나 인물번호가 데이터에 없어요. <a href="{{ url_for('search_movies') }}">영화 검색</a>이나 <a href="{{ url_for('search_people') }}">영화인 검색</a>에서 다시 찾아 보세요.</p>
+{% endblock %}

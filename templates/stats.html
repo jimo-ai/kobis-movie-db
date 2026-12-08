@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}장르별 흥행 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<h1 class="page-title">장르별 흥행</h1>
+<p class="lead">박스오피스 기간과 제작 국가를 정하면 장르별 관객수를 모아 보여 줘요. 비워 두면 전체 2년치를 집계해요.</p>
+
+<form class="filters" method="get">
+  <label>기간 <input type="date" name="start" value="{{ start }}"></label>
+  <label>~ <input type="date" name="end" value="{{ end }}"></label>
+  <label>국가
+    <select name="nation">
+      <option value="">전체</option>
+      {% for n in nations %}
+      <option value="{{ n.nation_id }}" {% if n.nation_id|string == nation %}selected{% endif %}>{{ n.nation_nm }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">집계</button>
+</form>
+
+{% if searched %}
+  {% if rows %}
+  <div class="grid-2 charts">
+    <section class="panel">
+      <h2>장르별 관객 합계</h2>
+      <div class="chart-box"><canvas id="genreChart" aria-label="장르별 관객 합계 그래프" role="img"></canvas></div>
+    </section>
+    {% if trend %}
+    <section class="panel">
+      <h2>상위 5개 장르 월별 추이</h2>
+      <div class="chart-box"><canvas id="trendChart" aria-label="상위 장르 월별 관객 추이 그래프" role="img"></canvas></div>
+    </section>
+    {% endif %}
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>장르</th><th class="num">영화 수</th><th class="num">관객수 합계</th><th class="num">매출액 합계(원)</th><th class="num">등재일당 평균 관객</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td>{{ r.genre_nm }}</td>
+        <td class="num">{{ r.movie_cnt }}</td>
+        <td class="num">{{ r.audi_sum|comma }}</td>
+        <td class="num">{{ r.sales_sum|comma }}</td>
+        <td class="num">{{ r.audi_avg|comma }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">TOP10에 오른 날의 기록만 집계해요. 장르가 여러 개인 영화는 각 장르에 모두 더해져요.</p>
+  {% else %}
+  <p class="empty">조건에 맞는 기록이 없어요. 기간을 2024-10-29 ~ 2026-10-28 사이로 넓혀 보세요.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if searched and rows %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  barChart(document.getElementById('genreChart'), {{ bars.labels|tojson }}, {{ bars.audi|tojson }}, true);
+  {% if trend %}trendChart(document.getElementById('trendChart'), {{ trend|tojson }});{% endif %}
+</script>
+{% endif %}
+{% endblock %}

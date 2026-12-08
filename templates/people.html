@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_count %}
+{% block title %}영화인 검색 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<h1 class="page-title">영화인 검색</h1>
+<p class="lead">이름 일부와 역할로 감독·배우를 찾아요. 이름을 누르면 그 사람의 참여 작품을 모아 볼 수 있어요.</p>
+
+<form class="filters" method="get">
+  <label>이름 <input name="name" value="{{ name }}" placeholder="예: 하정우"></label>
+  <label>역할
+    <select name="role">
+      <option value="">전체</option>
+      <option value="감독" {% if role == '감독' %}selected{% endif %}>감독</option>
+      <option value="배우" {% if role == '배우' %}selected{% endif %}>배우</option>
+    </select>
+  </label>
+  <button type="submit">검색</button>
+</form>
+
+{% if searched %}
+  {{ result_count(rows|length, 300) }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>이름</th><th>역할</th><th>배역명</th><th>영화</th><th>개봉일</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('person_detail', person_id=r.person_id) }}">{{ r.person_nm }}</a></td>
+        <td><span class="role role-{{ 'd' if r.role_type == '감독' else 'a' }}">{{ r.role_type }}</span></td>
+        <td>{{ r.cast_nm or '-' }}</td>
+        <td><a href="{{ url_for('movie_detail', movie_cd=r.movie_cd) }}">{{ r.title }}</a></td>
+        <td class="nowrap">{{ r.open_dt or '-' }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">조건에 맞는 영화인이 없어요. 이름을 한두 글자로 줄여 보세요.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

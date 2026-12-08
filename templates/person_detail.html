@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}{{ p.person_nm }} · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<header class="person-head">
+  <h1 class="page-title">{{ p.person_nm }}</h1>
+  <dl class="stat-row">
+    <div><dt>참여 작품</dt><dd>{{ films|length }}편</dd></div>
+    <div><dt>감독으로</dt><dd>{{ as_director }}편</dd></div>
+    <div><dt>배우로</dt><dd>{{ as_actor }}편</dd></div>
+    <div><dt>TOP10 관객 합계</dt><dd>{{ total|man }}</dd></div>
+  </dl>
+  <p class="muted">이름이 같으면 한 사람으로 합쳐져요. 원본 데이터에 인물 고유코드가 없어서 동명이인을 구분하지 못해요.</p>
+</header>
+
+{% if films|length > 1 %}
+<section class="panel">
+  <h2>작품별 TOP10 관객 합계</h2>
+  <div class="chart-box short"><canvas id="filmChart" aria-label="작품별 관객 합계 그래프" role="img"></canvas></div>
+</section>
+{% endif %}
+
+<div class="table-wrap">
+  <table>
+    <thead><tr><th>영화</th><th>개봉일</th><th>역할</th><th>배역명</th><th class="num">TOP10 일수</th><th class="num">최고 순위</th><th class="num">관객 합계</th></tr></thead>
+    <tbody>
+    {% for f in films %}
+    <tr>
+      <td><a href="{{ url_for('movie_detail', movie_cd=f.movie_cd) }}">{{ f.title }}</a></td>
+      <td class="nowrap">{{ f.open_dt or '-' }}</td>
+      <td class="nowrap">{{ f.roles }}</td>
+      <td>{{ f.cast_nm or '-' }}</td>
+      <td class="num">{{ f.days }}</td>
+      <td class="num">{{ f.best_rank }}</td>
+      <td class="num">{{ f.audi_sum|comma }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if films|length > 1 %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  barChart(document.getElementById('filmChart'), {{ chart.labels|tojson }}, {{ chart.audi|tojson }}, false);
+</script>
+{% endif %}
+{% endblock %}

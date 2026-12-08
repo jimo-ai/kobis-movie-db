@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_count %}
+{% block title %}흥행 랭킹 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<h1 class="page-title">흥행 랭킹</h1>
+<p class="lead">TOP10에 머문 날 수와 최고 순위로 영화를 골라 순위를 매겨요.</p>
+
+<form class="filters" method="get">
+  <label>TOP10 <input type="number" name="min_days" min="1" value="{{ min_days }}" class="short"> 일 이상</label>
+  <label>최고 <input type="number" name="best_rank" min="1" max="10" value="{{ best_rank }}" class="short"> 위 이내</label>
+  <label>정렬
+    <select name="sort">
+      <option value="audi" {% if sort == 'audi' %}selected{% endif %}>관객수 합계</option>
+      <option value="days" {% if sort == 'days' %}selected{% endif %}>등재일수</option>
+      <option value="rank" {% if sort == 'rank' %}selected{% endif %}>최고 순위</option>
+    </select>
+  </label>
+  <button type="submit">조회</button>
+</form>
+
+{% if searched %}
+  {% if rows %}
+  {{ result_count(rows|length, 100, '편') }}
+  <ol class="rank-list">
+    {% for r in rows %}
+    <li>
+      <span class="rank-no">{{ loop.index }}</span>
+      <div class="rank-main">
+        <a href="{{ url_for('movie_detail', movie_cd=r.movie_cd) }}">{{ r.title }}</a>
+        <span class="muted">{{ r.open_dt or '개봉일 정보 없음' }}<span class="sep"></span>{{ r.genres or '-' }}</span>
+      </div>
+      <span class="rank-cell"><small>등재</small>{{ r.days }}일</span>
+      <span class="rank-cell"><small>최고</small>{{ r.best_rank }}위</span>
+      <span class="rank-cell wide"><small>관객 합계</small>{{ r.audi_sum|comma }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="note">최고 순위는 TOP10 안에서의 순위이고, 관객 합계는 TOP10에 오른 날만 더한 값이에요.</p>
+  {% else %}
+  <p class="empty">조건에 맞는 영화가 없어요. 등재일수를 줄이거나 최고 순위 칸을 비워 보세요.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

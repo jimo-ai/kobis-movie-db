@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}인물별 흥행 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<h1 class="page-title">인물별 흥행</h1>
+<p class="lead">감독이나 배우별로 참여한 작품 수와 그 작품들의 TOP10 관객 합계를 모아요.</p>
+
+<form class="filters" method="get">
+  <label>역할
+    <select name="role">
+      <option value="">전체</option>
+      <option value="감독" {% if role == '감독' %}selected{% endif %}>감독</option>
+      <option value="배우" {% if role == '배우' %}selected{% endif %}>배우</option>
+    </select>
+  </label>
+  <label>참여 작품 <input type="number" name="min_movies" min="1" value="{{ min_movies }}" class="short"> 편 이상</label>
+  <button type="submit">집계</button>
+</form>
+
+{% if searched %}
+  {% if rows %}
+  <p class="count">관객 합계 상위 {{ rows|length }}명{% if rows|length == 100 %} <span class="muted">(100명까지만 보여 드려요)</span>{% endif %}</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th class="num">순위</th><th>이름</th><th class="num">참여 작품</th><th class="num">관객 합계</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td class="num">{{ loop.index }}</td>
+        <td><a href="{{ url_for('person_detail', person_id=r.person_id) }}">{{ r.person_nm }}</a></td>
+        <td class="num">{{ r.movie_cnt }}편</td>
+        <td class="num">{{ r.audi_sum|comma }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="note">이름이 같으면 같은 사람으로 합쳐져요. 한 영화에 여러 명이 참여하므로 사람별 합계를 모두 더하면 전체보다 커져요.</p>
+  {% else %}
+  <p class="empty">조건에 맞는 인물이 없어요. 참여 작품 수를 줄여 보세요.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

@@ -1,0 +1,3 @@
+{% macro result_count(n, limit, unit='건') -%}
+<p class="count">{{ n }}{{ unit }}{% if n == limit %} <span class="muted">({{ limit }}{{ unit }}까지만 보여 드려요. 조건을 더 넣어 좁혀 보세요)</span>{% endif %}</p>
+{%- endmacro %}

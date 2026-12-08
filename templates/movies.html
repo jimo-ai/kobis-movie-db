@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_macros.html" import result_count %}
+{% block title %}영화 검색 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<h1 class="page-title">영화 검색</h1>
+<p class="lead">제목 일부, 장르, 제작 국가를 함께 걸어 587편 가운데 찾아요. 제목을 누르면 상세 정보가 열려요.</p>
+
+<form class="filters" method="get">
+  <label>제목 <input name="title" value="{{ title }}" placeholder="예: 어벤"></label>
+  <label>장르
+    <select name="genre">
+      <option value="">전체</option>
+      {% for g in genres %}
+      <option value="{{ g.genre_id }}" {% if g.genre_id|string == genre %}selected{% endif %}>{{ g.genre_nm }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>국가
+    <select name="nation">
+      <option value="">전체</option>
+      {% for n in nations %}
+      <option value="{{ n.nation_id }}" {% if n.nation_id|string == nation %}selected{% endif %}>{{ n.nation_nm }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <button type="submit">검색</button>
+</form>
+
+{% if searched %}
+  {{ result_count(rows|length, 200, '편') }}
+  {% if rows %}
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>제목</th><th>개봉일</th><th>장르</th><th>국가</th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+      <tr>
+        <td><a href="{{ url_for('movie_detail', movie_cd=r.movie_cd) }}">{{ r.title }}</a></td>
+        <td class="nowrap">{{ r.open_dt or '-' }}</td>
+        <td>{{ r.genres }}</td>
+        <td>{{ r.nations }}</td>
+      </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">조건에 맞는 영화가 없어요. 제목을 짧게 줄이거나 장르·국가를 전체로 바꿔 보세요.</p>
+  {% endif %}
+{% endif %}
+{% endblock %}

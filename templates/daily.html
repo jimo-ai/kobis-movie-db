@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}{{ day }} 박스오피스 · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<section class="marquee" aria-labelledby="marquee-title">
+  <div class="bulbs" aria-hidden="true"></div>
+  <div class="marquee-body">
+    <p class="marquee-kicker">일별 박스오피스</p>
+    <h1 id="marquee-title" class="marquee-date">
+      {{ day.year }}년 {{ day.month }}월 {{ day.day }}일
+    </h1>
+    <form class="day-nav" method="get">
+      {% if prev_day %}<a class="day-step" href="?date={{ prev_day }}">◀ 전날</a>{% endif %}
+      <label class="sr-only" for="date">날짜</label>
+      <input id="date" type="date" name="date" value="{{ day }}" min="{{ first }}" max="{{ last }}">
+      <button type="submit">이 날 보기</button>
+      {% if next_day %}<a class="day-step" href="?date={{ next_day }}">다음날 ▶</a>{% endif %}
+    </form>
+    <p class="marquee-total">TOP10 관객 합계 <strong>{{ total|comma }}명</strong></p>
+  </div>
+  <div class="bulbs" aria-hidden="true"></div>
+</section>
+
+{% if notice %}<p class="notice">{{ notice }}</p>{% endif %}
+
+<ol class="board">
+  {% for r in rows %}
+  <li class="board-row">
+    <span class="board-rank">{{ r.rank_no }}</span>
+    <span class="board-move">
+      {% if is_first %}
+      {% elif r.prev_rank is none %}<em class="new">NEW</em>
+      {% elif r.prev_rank > r.rank_no %}<em class="up">▲ {{ r.prev_rank - r.rank_no }}</em>
+      {% elif r.prev_rank < r.rank_no %}<em class="down">▼ {{ r.rank_no - r.prev_rank }}</em>
+      {% else %}<em class="same">–</em>{% endif %}
+    </span>
+    <div class="board-main">
+      <a class="board-title" href="{{ url_for('movie_detail', movie_cd=r.movie_cd) }}">{{ r.title }}</a>
+      <span class="board-meta">
+        {% if r.open_dt == day %}<b class="tag">개봉일</b>{% endif %}
+        <span>개봉 {{ r.open_dt or '정보 없음' }}</span>
+        <span>스크린 {{ r.scrn_cnt|comma }}개</span>
+        <span>상영 {{ r.show_cnt|comma }}회</span>
+      </span>
+      <span class="board-bar" style="--w: {{ (r.audi_cnt / top_audi * 100)|round(1) }}%"></span>
+    </div>
+    <span class="board-num">
+      <strong>{{ r.audi_cnt|comma }}명</strong>
+      <small>누적 {{ r.audi_acc|man }}</small>
+    </span>
+  </li>
+  {% endfor %}
+</ol>
+<p class="note">순위 옆 표시는 전날 순위와 비교한 변동이에요. NEW는 전날 TOP10에 없던 영화예요. 같은 순위가 두 편이면 관객수가 똑같은 동순위예요.</p>
+{% endblock %}

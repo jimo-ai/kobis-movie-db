@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}{{ m.title }} · KOBIS 박스오피스 DB{% endblock %}
+{% block content %}
+<article class="ticket">
+  <div class="ticket-main">
+    <h1 class="ticket-title">{{ m.title }}</h1>
+    {% if m.title_en %}<p class="ticket-en">{{ m.title_en }}</p>{% endif %}
+    <dl class="ticket-facts">
+      <div><dt>개봉</dt><dd>{{ m.open_dt or '정보 없음' }}</dd></div>
+      <div><dt>제작연도</dt><dd>{{ m.prdt_year or '-' }}</dd></div>
+      <div><dt>상영시간</dt><dd>{{ m.show_tm ~ '분' if m.show_tm else '정보 없음' }}</dd></div>
+      <div><dt>유형</dt><dd>{{ m.type_nm or '-' }}</dd></div>
+      <div><dt>장르</dt><dd>{{ genres|map(attribute='genre_nm')|join(', ') }}</dd></div>
+      <div><dt>제작국가</dt><dd>{{ nations|map(attribute='nation_nm')|join(', ') }}</dd></div>
+    </dl>
+  </div>
+  <div class="ticket-stub">
+    <span class="stub-label">최고 순위</span>
+    <span class="stub-big">{{ summary.best_rank }}<small>위</small></span>
+    <span class="stub-label">TOP10 머문 날</span>
+    <span class="stub-mid">{{ summary.days }}일</span>
+    <span class="stub-code">영화코드 {{ m.movie_cd }}</span>
+  </div>
+</article>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>일별 관객수와 순위</h2>
+    <p class="muted">{{ summary.first_day }} ~ {{ summary.last_day }} 동안 TOP10에 오른 날만 표시해요.
+      그 기간 관객 합계 {{ summary.audi_sum|comma }}명, KOBIS 누적 관객 {{ summary.audi_acc|comma }}명</p>
+  </div>
+  <div class="chart-box"><canvas id="dailyChart" aria-label="일별 관객수와 순위 그래프" role="img"></canvas></div>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2>감독</h2>
+    {% if directors %}
+    <ul class="chips">
+      {% for p in directors %}<li><a href="{{ url_for('person_detail', person_id=p.person_id) }}">{{ p.person_nm }}</a></li>{% endfor %}
+    </ul>
+    {% else %}<p class="muted">원본 데이터에 감독 정보가 없어요.</p>{% endif %}
+
+    <h2>배우 <span class="muted">{{ actors|length }}명</span></h2>
+    {% if actors %}
+    <ul class="cast">
+      {% for p in actors %}
+      <li><a href="{{ url_for('person_detail', person_id=p.person_id) }}">{{ p.person_nm }}</a>{% if p.cast_nm %}<span class="muted">{{ p.cast_nm }} 역</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    {% else %}<p class="muted">원본 데이터에 배우 정보가 없어요.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>참여 회사</h2>
+    {% if companies %}
+    <table class="compact">
+      <thead><tr><th>구분</th><th>회사</th></tr></thead>
+      <tbody>{% for c in companies %}<tr><td class="nowrap">{{ c.part_nm }}</td><td>{{ c.company_nm }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">원본 데이터에 회사 정보가 없어요.</p>{% endif %}
+
+    <h2>심의</h2>
+    {% if audits %}
+    <table class="compact">
+      <thead><tr><th>심의번호</th><th>관람등급</th></tr></thead>
+      <tbody>{% for a in audits %}<tr><td class="nowrap">{{ a.audit_no }}</td><td>{{ a.watch_grade_nm }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="muted">원본 데이터에 심의 정보가 없어요.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+<script>
+  dailyChart(document.getElementById('dailyChart'), {{ chart|tojson }});
+</script>
+{% endblock %}

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}KOBIS 박스오피스 DB{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="{{ url_for('daily') }}">박스오피스 DB</a>
+      {% set here = request.endpoint %}
+      <nav class="nav" aria-label="주 메뉴">
+        <a href="{{ url_for('daily') }}" {% if here == 'daily' %}aria-current="page"{% endif %}>날짜별 TOP10</a>
+        <a href="{{ url_for('search_movies') }}" {% if here in ('search_movies', 'movie_detail') %}aria-current="page"{% endif %}>영화</a>
+        <a href="{{ url_for('search_people') }}" {% if here in ('search_people', 'person_detail') %}aria-current="page"{% endif %}>영화인</a>
+        <a href="{{ url_for('stats') }}" {% if here == 'stats' %}aria-current="page"{% endif %}>장르별 흥행</a>
+        <a href="{{ url_for('ranking') }}" {% if here == 'ranking' %}aria-current="page"{% endif %}>흥행 랭킹</a>
+        <a href="{{ url_for('person_stats') }}" {% if here == 'person_stats' %}aria-current="page"{% endif %}>인물별 흥행</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      데이터: 영화진흥위원회 KOBIS 오픈 API, 2024-10-29 ~ 2026-10-28 일별 박스오피스 TOP10에 오른 영화 587편.
+      관객수 합계는 TOP10에 오른 날만 더한 값이라 실제 전체 관객수보다 작을 수 있어요.
+    </div>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
